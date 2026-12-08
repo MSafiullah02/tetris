@@ -8,6 +8,8 @@
 #include <cstdlib>
 #include "screen.h"
 
+screen Screen(12, 12);
+
 std::mutex movementMutex;
 
 termios originalTermios;

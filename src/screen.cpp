@@ -2,18 +2,14 @@
 #include <iostream>
 #include <random>
 #include <thread>
+#include <vector>
 std::mutex screenMutex;
-screen Screen;
+//screen Screen;
 std::atomic<bool> game = true;
 //std::mutex movementMutex;
 
-screen::screen() {
-    for (int i = 0; i < 12; i++) {
-        for (int j = 0; j < 12; j++) {
-            s[i][j] = ' ';
-        }
-    }
-}
+
+screen::screen(int height, int width):s(height, std::vector<char>(width, ' ')){}
 
 void screen::addBlock(char n) {
     std::lock_guard<std::mutex> lock(screenMutex);

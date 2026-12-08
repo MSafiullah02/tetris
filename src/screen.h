@@ -4,13 +4,14 @@
 #include "block.h"
 #include <mutex>
 #include <atomic>
+#include <vector>
 
 extern std::mutex screenMutex;
 extern std::atomic<bool> game;
 
 class screen {
 private:
-    char s[12][12];
+    std::vector<std::vector<char>> s;
     char id = ' ';
     short x = 0;
     short y = 0;
@@ -18,7 +19,7 @@ private:
     bool canMove(char m);
 
 public:
-    screen();
+    screen(int height, int width);
 
     void addBlock(char n);
     void left();
