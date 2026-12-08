@@ -7,7 +7,6 @@ std::mutex screenMutex;
 //screen Screen;
 std::atomic<bool> game = true;
 //std::mutex movementMutex;
-int h, w;
 
 screen::screen(int height, int width):s(height, std::vector<char>(width, ' ')){h = height; w = width;}
 
@@ -125,8 +124,10 @@ void screen::down() {
         for (int k = y; k < y + 4 && k < h; k++) {
             bool full_row = true;
             for (int i = 0; i < w; i++) if (s[k][i] == ' ') {full_row = false; break;} //check for a full row
-            if (full_row) for (int j = k; j > 0; j--) for (int i = 0; i < w; i++) s[j][i] = s[j-1][i]; //move all blocks down
-            for (int i = 0; i < w; i++) s[0][i] = ' '; //make first row empty
+            if (full_row) {
+                for (int j = k; j > 0; j--) for (int i = 0; i < w; i++) s[j][i] = s[j-1][i]; //move all blocks down
+                for (int i = 0; i < w; i++) s[0][i] = ' '; //make first row empty
+            }
         }
         lock.unlock();
         addBlock(rand() % 7 + 1);

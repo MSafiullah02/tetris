@@ -12,6 +12,7 @@ extern std::atomic<bool> game;
 class screen {
 private:
     std::vector<std::vector<char>> s;
+    int h, w;
     char id = ' ';
     short x = 0;
     short y = 0;
@@ -19,7 +20,7 @@ private:
     bool canMove(char m);
 
 public:
-    screen(int height, int width);
+    screen(int h, int w);
 
     void addBlock(char n);
     void left();
