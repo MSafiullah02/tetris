@@ -5,7 +5,6 @@
 #include <thread>
 #include <vector>
 #include <atomic>
-//std::mutex screenMutex;
 std::atomic<bool> game = true;
 
 screen::screen(int height, int width):s(height + 3, std::vector<char>(width, ' ')){h = height + 3; w = width;}
@@ -17,8 +16,6 @@ int screen::getWidth() const {return s.empty() ? 0 : static_cast<int>(w);}
 char screen::getCell(int row, int col) const {return s[row+3][col];}
 
 void screen::addBlock(char n) {
-    //std::lock_guard<std::mutex> lock(screenMutex);
-
     block b = block::getBlock(n);
 
     x = 0;
@@ -84,8 +81,6 @@ bool screen::canMove(char m) {
 }
 
 void screen::left() {
-    //std::lock_guard<std::mutex> lock(screenMutex);
-
     if (!canMove(1))
         return;
 
@@ -103,8 +98,6 @@ void screen::left() {
 }
 
 void screen::right() {
-    //std::lock_guard<std::mutex> lock(screenMutex);
-
     if (!canMove(3))
         return;
 
@@ -122,8 +115,6 @@ void screen::right() {
 }
 
 void screen::down() {
-    //std::unique_lock<std::mutex> lock(screenMutex);
-
     if (!canMove(2)) {
         for (int k = y; k < y + 4 && k < h; k++) {
             bool full_row = true;
@@ -133,7 +124,6 @@ void screen::down() {
                 for (int i = 0; i < w; i++) s[0][i] = ' '; //make first row empty
             }
         }
-        //lock.unlock();
         addBlock(rand() % 7 + 1);
         return;
     }
@@ -152,8 +142,6 @@ void screen::down() {
 }
 
 void screen::clockwise() {
-    //std::lock_guard<std::mutex> lock(screenMutex);
-
     auto getTile = [this](int j, int i) {
         if(x+i>=w||y+j>=h||x+i<0||y+j<0) {
             return ' ';
@@ -196,13 +184,3 @@ void screen::clockwise() {
         }
     }
 }
-
-// void screen::printScreen() {
-//     for (int j = -1; j < h + 1; j++) {
-//         for (int i = -1; i < w + 1; i++) {
-//             if (i == -1 || j == -1 || i == w || j == h) std::cout << "# ";
-//             else std::cout << s[j][i] << ' ';
-//         }
-//         std::cout << '\n';
-//     }
-// }

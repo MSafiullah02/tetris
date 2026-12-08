@@ -1,13 +1,7 @@
 #ifndef SCREEN_H
 #define SCREEN_H
 
-// #include "block.h"
-// #include <mutex>
-// #include <atomic>
 #include <vector>
-
-//extern std::mutex screenMutex;
-//extern std::atomic<bool> game;
 
 class screen {
 private:
@@ -30,7 +24,6 @@ public:
     int getHeight() const;
     int getWidth() const;
     char getCell(int row, int col) const;
-    //void printScreen();
 };
 
 extern screen Screen;
