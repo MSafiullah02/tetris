@@ -10,6 +10,7 @@ private:
     char id = ' ';
     short x = 0;
     short y = 0;
+    bool gameOver = false;
 
     bool canMove(char m);
 
@@ -24,6 +25,7 @@ public:
     int getHeight() const;
     int getWidth() const;
     char getCell(int row, int col) const;
+    bool GameOver();
 };
 
 extern screen Screen;

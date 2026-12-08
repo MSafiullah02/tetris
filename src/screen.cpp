@@ -4,8 +4,6 @@
 #include <random>
 #include <thread>
 #include <vector>
-#include <atomic>
-std::atomic<bool> game = true;
 
 screen::screen(int height, int width):s(height + 3, std::vector<char>(width, ' ')){h = height + 3; w = width;}
 
@@ -14,6 +12,8 @@ int screen::getHeight() const {return static_cast<int>(h-3);}
 int screen::getWidth() const {return s.empty() ? 0 : static_cast<int>(w);}
 
 char screen::getCell(int row, int col) const {return s[row+3][col];}
+
+bool screen::GameOver() {return gameOver;}
 
 void screen::addBlock(char n) {
     block b = block::getBlock(n);
@@ -24,7 +24,7 @@ void screen::addBlock(char n) {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
             if (b.b[i][j] != ' ' && s[i][j] != ' ') {
-                game = false;
+                gameOver = true;
                 return;
             }
         }

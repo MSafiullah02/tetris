@@ -12,7 +12,7 @@ int main() {
     s.addBlock(1);
 
     // Game loop
-    while (!WindowShouldClose()) {
+    while (!WindowShouldClose() && !s.GameOver()) {
         float dt = GetFrameTime();
         fallTimer += dt;
         if (fallTimer >= fallDelay) {
