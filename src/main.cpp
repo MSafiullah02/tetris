@@ -8,8 +8,6 @@
 #include <cstdlib>
 #include "screen.h"
 
-screen Screen(12, 12);
-
 std::mutex movementMutex;
 
 termios originalTermios;
@@ -21,23 +19,23 @@ void handleSigint(int signal) {
     stopRequested = 1;
 }
 
-void screenManager() {
+void screenManager(screen &s) {
     while (game) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         std::lock_guard<std::mutex> lock(screenMutex);
         std::cout << "\033[H\033[J";
-        Screen.printScreen();
+        s.printScreen();
         std::cout.flush();
     }
 }
 
-void progress() {
+void progress(screen &s) {
     int delay = 1000;
     while (game) {
         std::this_thread::sleep_for(std::chrono::milliseconds(delay));
         // std::lock_guard<std::mutex> lock(screenMutex);
         std::lock_guard<std::mutex> lock(movementMutex);
-        Screen.down();
+        s.down();
         if (delay > 500) {
             delay--;
         }
@@ -71,15 +69,21 @@ char getInput() {
 }
 
 int main() {
+    int h, w;
+    std::cout << "Enter number of rows: ";
+    std::cin >> h;
+    std::cout << "Enter number of columns: ";
+    std::cin >> w;
+    screen s(h,w);
     std::signal(SIGINT, handleSigint);
     std::system("tput smcup");
     std::cout << "\033[?1049h";  // Enter alternate screen
     std::cout << "\033[2J\033[H";
     std::cout.flush();
-    Screen.addBlock(1);
+    s.addBlock(1);
 
-    std::thread scr(screenManager);
-    std::thread prog(progress);
+    std::thread scr(screenManager, std::ref(s));
+    std::thread prog(progress, std::ref(s));
 
     setupKeyboard();
 
@@ -88,40 +92,40 @@ int main() {
 
         if (input == 'a') {
             std::lock_guard<std::mutex> lock(movementMutex);
-            Screen.left();
+            s.left();
         }
         else if (input == 'd') {
             std::lock_guard<std::mutex> lock(movementMutex);
-            Screen.right();
+            s.right();
         }
         else if (input == 's') {
             std::lock_guard<std::mutex> lock(movementMutex);
-            Screen.down();
+            s.down();
         }
         else if (input == 'r') {
             std::lock_guard<std::mutex> lock(movementMutex);
-            Screen.clockwise();
+            s.clockwise();
         }
         // else if (input == '1') {
-        //     Screen.addBlock(1);
+        //     s.addBlock(1);
         // }
         // else if (input == '2') {
-        //     Screen.addBlock(2);
+        //     s.addBlock(2);
         // }
         // else if (input == '3') {
-        //     Screen.addBlock(3);
+        //     s.addBlock(3);
         // }
         // else if (input == '4') {
-        //     Screen.addBlock(4);
+        //     s.addBlock(4);
         // }
         // else if (input == '5') {
-        //     Screen.addBlock(5);
+        //     s.addBlock(5);
         // }
         // else if (input == '6') {
-        //     Screen.addBlock(6);
+        //     s.addBlock(6);
         // }
         // else if (input == '7') {
-        //     Screen.addBlock(7);
+        //     s.addBlock(7);
         // }
         
         else if (input == 0) {

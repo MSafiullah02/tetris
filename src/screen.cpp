@@ -7,9 +7,9 @@ std::mutex screenMutex;
 //screen Screen;
 std::atomic<bool> game = true;
 //std::mutex movementMutex;
+int h, w;
 
-
-screen::screen(int height, int width):s(height, std::vector<char>(width, ' ')){}
+screen::screen(int height, int width):s(height, std::vector<char>(width, ' ')){h = height; w = width;}
 
 void screen::addBlock(char n) {
     std::lock_guard<std::mutex> lock(screenMutex);
@@ -54,8 +54,8 @@ bool screen::canMove(char m) {
     else if (m == 3)
         dx = 1;
 
-    for (int i = 0; i < 4 && x + i < 12; i++) {
-        for (int j = 0; j < 4 && y + j < 12; j++) {
+    for (int i = 0; i < 4 && x + i < w; i++) {
+        for (int j = 0; j < 4 && y + j < h; j++) {
 
             if (s[y + j][x + i] != id)
                 continue;
@@ -64,7 +64,7 @@ bool screen::canMove(char m) {
             int newY = y + j + dy;
 
             // Would the cell leave the screen?
-            if (newX < 0 || newX >= 12 || newY < 0 || newY >= 12) {
+            if (newX < 0 || newX >= w || newY < 0 || newY >= h) {
                 return false;
             }
 
@@ -86,7 +86,7 @@ void screen::left() {
 
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            if (x+i>=12||y+j>=12) continue;
+            if (x+i>=w||y+j>=h) continue;
             if (s[y + j][x + i] == id) {
                 s[y + j][x + i - 1] = id;
                 s[y + j][x + i] = ' ';
@@ -106,7 +106,7 @@ void screen::right() {
 
     for (int i = 3; i >= 0; i--) {
         for (int j = 0; j < 4; j++) {
-            if (x+i<0||y+j>=12) continue;
+            if (x+i<0||y+j>=h) continue;
             if (s[y + j][x + i] == id) {
                 s[y + j][x + i + 1] = id;
                 s[y + j][x + i] = ' ';
@@ -122,11 +122,11 @@ void screen::down() {
     std::unique_lock<std::mutex> lock(screenMutex);
 
     if (!canMove(2)) {
-        for (int k = y; k < y + 4 && k < 12; k++) {
+        for (int k = y; k < y + 4 && k < h; k++) {
             bool full_row = true;
-            for (int i = 0; i < 12; i++) if (s[k][i] == ' ') {full_row = false; break;} //check for a full row
-            if (full_row) for (int i = k; i > 0; i--) for (int j = 0; j < 12; j++) s[i][j] = s[i-1][j]; //move all blocks down
-            for (int i = 0; i < 12; i++) s[0][i] = ' '; //make first row empty
+            for (int i = 0; i < w; i++) if (s[k][i] == ' ') {full_row = false; break;} //check for a full row
+            if (full_row) for (int j = k; j > 0; j--) for (int i = 0; i < w; i++) s[j][i] = s[j-1][i]; //move all blocks down
+            for (int i = 0; i < w; i++) s[0][i] = ' '; //make first row empty
         }
         lock.unlock();
         addBlock(rand() % 7 + 1);
@@ -135,7 +135,7 @@ void screen::down() {
 
     for (int j = 3; j >= 0; j--) {
         for (int i = 0; i < 4; i++) {
-            if (x+i>=12||y+j>=12) continue;
+            if (x+i>=w||y+j>=h) continue;
             if (s[y + j][x + i] == id) {
                 s[y + j + 1][x + i] = id;
                 s[y + j][x + i] = ' ';
@@ -151,7 +151,7 @@ void screen::clockwise() {
     std::lock_guard<std::mutex> lock(screenMutex);
 
     auto getTile = [this](int j, int i) {
-        if(x+i>=12||y+j>=12||x+i<0||y+j<0) {
+        if(x+i>=w||y+j>=h||x+i<0||y+j<0) {
             return ' ';
         }
         else if(s[y+j][x+i] == id) {
@@ -180,7 +180,7 @@ void screen::clockwise() {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
             if (b[j][i] == id) {
-                if (x+i>=12||x+i<0||y+j>=12||y+j<0) {
+                if (x+i>=w||x+i<0||y+j>=h||y+j<0) {
                     return;
                 }
                 if (s[y+j][x+i] != ' ' && s[y+j][x+i] != id) {
@@ -192,7 +192,7 @@ void screen::clockwise() {
     
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            if (x+i>=12||y+j>=12||x+i<0||y+j<0) {
+            if (x+i>=w||y+j>=h||x+i<0||y+j<0) {
                 continue;
             }
             if (s[y+j][x+i] != ' ' && s[y+j][x+i] != id) {
@@ -205,10 +205,10 @@ void screen::clockwise() {
 
 void screen::printScreen() {
     // std::cout << "\033[H\033[J";
-    for (int i = -1; i < 13; i++) {
-        for (int j = -1; j < 13; j++) {
-            if (i == -1 || j == -1 || i == 12 || j == 12) std::cout << "# ";
-            else std::cout << s[i][j] << ' ';
+    for (int j = -1; j < h + 1; j++) {
+        for (int i = -1; i < w + 1; i++) {
+            if (i == -1 || j == -1 || i == w || j == h) std::cout << "# ";
+            else std::cout << s[j][i] << ' ';
         }
         std::cout << '\n';
     }
