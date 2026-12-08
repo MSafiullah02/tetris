@@ -8,6 +8,8 @@
 #include <cstdlib>
 #include "screen.h"
 
+std::mutex movementMutex;
+
 termios originalTermios;
 int originalFlags;
 
@@ -21,7 +23,6 @@ void screenManager() {
     while (game) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         std::lock_guard<std::mutex> lock(screenMutex);
-        //std::cout << "\033[2J\033[H";
         std::cout << "\033[H\033[J";
         Screen.printScreen();
         std::cout.flush();
@@ -33,6 +34,7 @@ void progress() {
     while (game) {
         std::this_thread::sleep_for(std::chrono::milliseconds(delay));
         // std::lock_guard<std::mutex> lock(screenMutex);
+        std::lock_guard<std::mutex> lock(movementMutex);
         Screen.down();
         if (delay > 500) {
             delay--;
@@ -83,29 +85,43 @@ int main() {
         char input = getInput();
 
         if (input == 'a') {
+            std::lock_guard<std::mutex> lock(movementMutex);
             Screen.left();
         }
         else if (input == 'd') {
+            std::lock_guard<std::mutex> lock(movementMutex);
             Screen.right();
         }
         else if (input == 's') {
+            std::lock_guard<std::mutex> lock(movementMutex);
             Screen.down();
         }
-        else if (input == '1') {
-            Screen.addBlock(1);
+        else if (input == 'r') {
+            std::lock_guard<std::mutex> lock(movementMutex);
+            Screen.clockwise();
         }
-        else if (input == '2') {
-            Screen.addBlock(2);
-        }
-        else if (input == '3') {
-            Screen.addBlock(3);
-        }
-        else if (input == '4') {
-            Screen.addBlock(4);
-        }
-        else if (input == '5') {
-            Screen.addBlock(5);
-        }
+        // else if (input == '1') {
+        //     Screen.addBlock(1);
+        // }
+        // else if (input == '2') {
+        //     Screen.addBlock(2);
+        // }
+        // else if (input == '3') {
+        //     Screen.addBlock(3);
+        // }
+        // else if (input == '4') {
+        //     Screen.addBlock(4);
+        // }
+        // else if (input == '5') {
+        //     Screen.addBlock(5);
+        // }
+        // else if (input == '6') {
+        //     Screen.addBlock(6);
+        // }
+        // else if (input == '7') {
+        //     Screen.addBlock(7);
+        // }
+        
         else if (input == 0) {
             std::this_thread::sleep_for(std::chrono::milliseconds(5));
         }

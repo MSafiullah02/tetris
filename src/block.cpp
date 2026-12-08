@@ -94,6 +94,28 @@ block block::getBlock(char n) {
 
             return block(data, k);
         }
+        
+        case 6: {
+            char data[4][4] = {
+                {o, o, o, o},
+                {o, k, k, o},
+                {k, k, o, o},
+                {o, o, o, o}
+            };
+
+            return block(data, k);
+        }
+
+        case 7: {
+            char data[4][4] = {
+                {o, o, o, o},
+                {k, k, o, o},
+                {o, k, k, o},
+                {o, o, o, o}
+            };
+
+            return block(data, k);
+        }
     }
 
     char data[4][4] = {

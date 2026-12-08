@@ -24,6 +24,7 @@ public:
     void left();
     void right();
     void down();
+    void clockwise();
     void printScreen();
 };
 

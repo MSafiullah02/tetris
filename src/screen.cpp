@@ -1,10 +1,11 @@
 #include "screen.h"
 #include <iostream>
 #include <random>
+#include <thread>
 std::mutex screenMutex;
 screen Screen;
 std::atomic<bool> game = true;
-std::mutex movementMutex;
+//std::mutex movementMutex;
 
 screen::screen() {
     for (int i = 0; i < 12; i++) {
@@ -81,7 +82,7 @@ bool screen::canMove(char m) {
 }
 
 void screen::left() {
-    std::lock_guard<std::mutex> movement(movementMutex);
+    // std::lock_guard<std::mutex> movement(movementMutex);
     std::lock_guard<std::mutex> lock(screenMutex);
 
     if (!canMove(1))
@@ -101,6 +102,7 @@ void screen::left() {
 }
 
 void screen::right() {
+    // std::lock_guard<std::mutex> movement(movementMutex);
     std::lock_guard<std::mutex> lock(screenMutex);
 
     if (!canMove(3))
@@ -120,11 +122,18 @@ void screen::right() {
 }
 
 void screen::down() {
+    // std::lock_guard<std::mutex> movement(movementMutex);
     std::unique_lock<std::mutex> lock(screenMutex);
 
     if (!canMove(2)) {
+        for (int k = y; k < y + 4 && k < 12; k++) {
+            bool full_row = true;
+            for (int i = 0; i < 12; i++) if (s[k][i] == ' ') {full_row = false; break;} //check for a full row
+            if (full_row) for (int i = k; i > 0; i--) for (int j = 0; j < 12; j++) s[i][j] = s[i-1][j]; //move all blocks down
+            for (int i = 0; i < 12; i++) s[0][i] = ' '; //make first row empty
+        }
         lock.unlock();
-        addBlock(rand() % 5 + 1);
+        addBlock(rand() % 7 + 1);
         return;
     }
 
@@ -139,6 +148,63 @@ void screen::down() {
     }
 
     y++;
+}
+
+void screen::clockwise() {
+    // std::lock_guard<std::mutex> movement(movementMutex);
+    std::lock_guard<std::mutex> lock(screenMutex);
+
+    auto getTile = [this](int j, int i) {
+        if(x+i>=12||y+j>=12||x+i<0||y+j<0) {
+            return ' ';
+        }
+        else if(s[y+j][x+i] == id) {
+            return id;
+        }
+        return ' ';
+    };
+
+    char b[4][4] = { //
+        {getTile(3,0), getTile(2,0), getTile(1,0), getTile(0,0)},
+        {getTile(3,1), getTile(2,1), getTile(1,1), getTile(0,1)},
+        {getTile(3,2), getTile(2,2), getTile(1,2), getTile(0,2)},
+        {getTile(3,3), getTile(2,3), getTile(1,3), getTile(0,3)}
+    };
+
+    // std::cout << '\n';
+    // for (int i = 0; i < 4; i++) {
+    //     for (int j = 0; j < 4; j++) std::cout << b[i][j] << ' ';
+    //     std::cout << '\n';
+    // }
+
+    // while (true) {
+    //     std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+    // }
+
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            if (b[j][i] == id) {
+                if (x+i>=12||x+i<0||y+j>=12||y+j<0) {
+                    return;
+                }
+                if (s[y+j][x+i] != ' ' && s[y+j][x+i] != id) {
+                    return;
+                }
+            }
+        }
+    }
+    
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            if (x+i>=12||y+j>=12||x+i<0||y+j<0) {
+                continue;
+            }
+            if (s[y+j][x+i] != ' ' && s[y+j][x+i] != id) {
+                continue;
+            }
+            s[y+j][x+i] = b[j][i];
+        }
+    }
 }
 
 void screen::printScreen() {
