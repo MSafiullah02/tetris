@@ -2,7 +2,6 @@
 #include "block.h"
 #include <iostream>
 #include <random>
-#include <thread>
 #include <vector>
 
 screen::screen(int height, int width):s(height + 3, std::vector<char>(width, ' ')){h = height + 3; w = width;}
