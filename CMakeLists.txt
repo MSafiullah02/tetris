@@ -1,13 +1,25 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(Tetris LANGUAGES CXX)
+project(Tetris LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(RAYLIB REQUIRED IMPORTED_TARGET raylib)
+# Build Raylib statically
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+
+include(FetchContent)
+
+FetchContent_Declare(
+    raylib
+    GIT_REPOSITORY https://github.com/raysan5/raylib.git
+    GIT_TAG 5.5
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(raylib)
 
 add_executable(tetris
     src/main.cpp
@@ -16,4 +28,4 @@ add_executable(tetris
     src/renderer.cpp
 )
 
-target_link_libraries(tetris PRIVATE PkgConfig::RAYLIB)
+target_link_libraries(tetris PRIVATE raylib)
